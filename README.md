@@ -6,9 +6,9 @@
 
 ![oak](https://raw.githubusercontent.com/darthjee/oak/master/oak.png)
 
-**Current Version:** [1.16.0](https://github.com/darthjee/oak/releases/tag/1.16.0)
+**Current Version:** [1.17.0](https://github.com/darthjee/oak/releases/tag/1.17.0)
 
-**Next Release:** [1.16.1](https://github.com/darthjee/oak/compare/1.16.0...main)
+**Next Release:** [1.17.1](https://github.com/darthjee/oak/compare/1.17.0...main)
 
 ## About
 
