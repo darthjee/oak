@@ -1,5 +1,5 @@
-FROM darthjee/scripts:0.5.3 as scripts
-FROM darthjee/vite_oak-base:0.0.1 as base
+FROM darthjee/scripts:0.16.0 as scripts
+FROM darthjee/vite_oak-base:0.2.0 as base
 
 COPY --chown=node:node \
   ./frontend/package.json frontend/yarn.lock \

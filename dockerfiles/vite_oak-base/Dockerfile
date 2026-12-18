@@ -1,4 +1,4 @@
-FROM darthjee/scripts:0.5.3 as scripts
+FROM darthjee/scripts:0.16.0 as scripts
 FROM darthjee/node:0.2.1 as base
 
 USER root

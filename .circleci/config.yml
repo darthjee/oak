@@ -115,6 +115,8 @@ jobs:
         type: string
         default: ""
     machine: true
+    environment:
+      FORCE_IMAGE: "true"
     steps:
       - checkout
       - run:
@@ -126,7 +128,7 @@ jobs:
 
   test:
     docker:
-      - image: darthjee/circleci_oak-base:0.0.4
+      - image: darthjee/circleci_oak-base:0.2.0
         environment:
           OAK_MYSQL_HOST: mysql
           OAK_MYSQL_PORT: 3306
@@ -135,7 +137,7 @@ jobs:
           OAK_MYSQL_PASSWORD: oak
           OAK_PASSWORD_SALT: abcd
           OAK_REDIRECT_DOMAIN: localhost:3000
-      - image: circleci/mysql:5.7
+      - image: cimg/mysql:8.4.13
         name: mysql
         environment:
           MYSQL_DATABASE: oak_test
@@ -172,7 +174,7 @@ jobs:
 
   checks:
     docker:
-      - image: darthjee/circleci_oak-base:0.0.4
+      - image: darthjee/circleci_oak-base:0.2.0
         environment:
           OAK_MYSQL_HOST: mysql
           OAK_MYSQL_PORT: 3306
@@ -181,7 +183,7 @@ jobs:
           OAK_MYSQL_PASSWORD: oak
           OAK_PASSWORD_SALT: abcd
           OAK_REDIRECT_DOMAIN: localhost:3000
-      - image: circleci/mysql:5.7
+      - image: cimg/mysql:8.4.13
         name: mysql
         environment:
           MYSQL_DATABASE: oak_test
@@ -231,7 +233,7 @@ jobs:
           command: npm run lint
   upload_fe_files:
     docker:
-      - image: darthjee/vite_oak-base:0.0.1
+      - image: darthjee/vite_oak-base:0.2.0
     steps:
       - checkout
       - run:
@@ -261,7 +263,7 @@ jobs:
           command: scripts/deploy.sh deploy
   proxy-tests:
     docker:
-      - image: darthjee/tent-test:1.0.0
+      - image: darthjee/tent-test:1.5.0
     steps:
       - checkout
       - run:
@@ -279,7 +281,7 @@ jobs:
           command: vendor/bin/phpunit
   upload_proxy_files:
     docker:
-      - image: darthjee/tent:1.0.0
+      - image: darthjee/tent:1.5.0
     working_directory: /home/app/app
     steps:
       - checkout
@@ -300,7 +302,7 @@ jobs:
           command: SOURCE=proxy/extension/ DEPLOY_PATH=extension/ bin/deploy_frontend.sh upload
   link_photos:
     docker:
-      - image: darthjee/tent:1.0.0
+      - image: darthjee/tent:1.5.0
     working_directory: /home/app/app
     steps:
       - checkout
@@ -318,7 +320,7 @@ jobs:
           command: SOURCE=$REMOTE_HOME/photos/snaps DEPLOY_PATH=snaps bin/deploy_frontend.sh link
   release:
     docker:
-      - image: darthjee/vite_oak-base:0.0.1
+      - image: darthjee/vite_oak-base:0.2.0
     steps:
       - checkout
       - run:

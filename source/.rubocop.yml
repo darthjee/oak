@@ -10,7 +10,7 @@ plugins:
 require: rubocop-rspec
 
 AllCops:
-  TargetRubyVersion: 3.3
+  TargetRubyVersion: 3.4
   NewCops: enable
 
 Metrics/BlockLength:

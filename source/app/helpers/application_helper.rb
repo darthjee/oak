@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# rubocop:disable Style/MissingRespondToMissing
+# rubocop:disable-next Style/MissingRespondToMissing
 module ApplicationHelper
   def angular_link_to(text, path, *)
     link_to(text, angular_path_to(path), *)
@@ -28,4 +28,3 @@ module ApplicationHelper
     super
   end
 end
-# rubocop:enable Style/MissingRespondToMissing
