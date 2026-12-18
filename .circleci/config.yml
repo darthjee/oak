@@ -115,6 +115,8 @@ jobs:
         type: string
         default: ""
     machine: true
+    environment:
+      FORCE_IMAGE: "true"
     steps:
       - checkout
       - run:
