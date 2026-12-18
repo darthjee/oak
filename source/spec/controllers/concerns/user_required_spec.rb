@@ -4,9 +4,8 @@ require 'spec_helper'
 
 RSpec.describe UserRequired do
   controller(ApplicationController) do
-    # rubocop:disable RSpec/DescribedClass
+    # rubocop:disable-next RSpec/DescribedClass
     include UserRequired
-    # rubocop:enable RSpec/DescribedClass
 
     require_user_for :index
 
