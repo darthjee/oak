@@ -7,6 +7,10 @@ BASE_IMAGE?=$(DOCKER_ID_USER)/$(PROJECT)-base
 PUSH_IMAGE=$(DOCKER_ID_USER)/$(PROJECT)
 DOCKER_FILE_BASE=dockerfiles/$(PROJECT)-base/Dockerfile
 
+# Compose files that publish host ports (opt-in, see docker-compose.ports.yml).
+# Tests use the base docker-compose.yml only, so they bind no host port.
+COMPOSE_PORTS=docker-compose -f docker-compose.yml -f docker-compose.ports.yml
+
 all:
 	@echo "Usage:"
 	@echo "  make build\n    Build docker image for $(PROJECT)"
@@ -34,25 +38,22 @@ push-base:
 build:
 	docker build -f dockerfiles/$(PROJECT)/Dockerfile source -t $(IMAGE) -t $(PUSH_IMAGE) -t $(PUSH_IMAGE):$(BASE_VERSION)
 
-setup:
-	docker-compose run --rm $(PROJECT)_app rake db:create db:migrate db:seed
-
 push:
 	make build
 	docker push $(PUSH_IMAGE)
 	docker push $(PUSH_IMAGE):$(BASE_VERSION)
 
 tests:
-	docker-compose run $(PROJECT)_tests /bin/bash
+	docker-compose run --rm $(PROJECT)_tests /bin/bash
 
 dev:
-	docker-compose run $(PROJECT)_app /bin/bash
+	$(COMPOSE_PORTS) run $(PROJECT)_app /bin/bash
 
 dev-up:
-	docker-compose up $(PROJECT)_proxy $(PROJECT)_app
+	$(COMPOSE_PORTS) up $(PROJECT)_proxy $(PROJECT)_app
 
 setup: .env
-	docker-compose run $(PROJECT)_app bin/setup.sh
+	$(COMPOSE_PORTS) run $(PROJECT)_app bin/setup.sh
 
 .env:
 	cp .env.dev.sample .env
