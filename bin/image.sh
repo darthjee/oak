@@ -21,6 +21,16 @@ function image_version() {
   echo "$version"
 }
 
+function skip_unless_needed() {
+  local image=$1
+  if [ "$FORCE_IMAGE" = "true" ]; then
+    echo "FORCE_IMAGE is set, forcing build of ${image}."
+    return 0
+  fi
+  skip_if_not_tag
+  skip_if_unchanged "$image"
+}
+
 function skip_if_not_tag() {
   if [ -z "$CIRCLE_TAG" ]; then
     echo "Not a tag build, skipping."
@@ -46,8 +56,7 @@ function skip_if_unchanged() {
 
 function setup_qemu() {
   local image=$1
-  skip_if_not_tag
-  skip_if_unchanged "$image"
+  skip_unless_needed "$image"
   docker run --privileged --rm "$BINFMT_IMAGE" --install all
 }
 
@@ -81,8 +90,7 @@ function push() {
   version=$(image_version "$image")
   [ -n "$arch" ] && tag_suffix="-$arch" || tag_suffix=""
 
-  skip_if_not_tag
-  skip_if_unchanged "$image"
+  skip_unless_needed "$image"
 
   echo "$DOCKER_HUB_PASSWORD" | docker login -u "$DOCKER_HUB_USERNAME" --password-stdin
 
