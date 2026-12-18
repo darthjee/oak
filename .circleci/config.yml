@@ -135,7 +135,7 @@ jobs:
           OAK_MYSQL_PASSWORD: oak
           OAK_PASSWORD_SALT: abcd
           OAK_REDIRECT_DOMAIN: localhost:3000
-      - image: mysql:9.3.0
+      - image: cimg/mysql:8.4.13
         name: mysql
         environment:
           MYSQL_DATABASE: oak_test
@@ -181,7 +181,7 @@ jobs:
           OAK_MYSQL_PASSWORD: oak
           OAK_PASSWORD_SALT: abcd
           OAK_REDIRECT_DOMAIN: localhost:3000
-      - image: mysql:9.3.0
+      - image: cimg/mysql:8.4.13
         name: mysql
         environment:
           MYSQL_DATABASE: oak_test
