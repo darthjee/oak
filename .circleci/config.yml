@@ -126,7 +126,7 @@ jobs:
 
   test:
     docker:
-      - image: darthjee/circleci_oak-base:0.0.4
+      - image: darthjee/circleci_oak-base:0.2.0
         environment:
           OAK_MYSQL_HOST: mysql
           OAK_MYSQL_PORT: 3306
@@ -172,7 +172,7 @@ jobs:
 
   checks:
     docker:
-      - image: darthjee/circleci_oak-base:0.0.4
+      - image: darthjee/circleci_oak-base:0.2.0
         environment:
           OAK_MYSQL_HOST: mysql
           OAK_MYSQL_PORT: 3306
@@ -231,7 +231,7 @@ jobs:
           command: npm run lint
   upload_fe_files:
     docker:
-      - image: darthjee/vite_oak-base:0.0.1
+      - image: darthjee/vite_oak-base:0.2.0
     steps:
       - checkout
       - run:
@@ -318,7 +318,7 @@ jobs:
           command: SOURCE=$REMOTE_HOME/photos/snaps DEPLOY_PATH=snaps bin/deploy_frontend.sh link
   release:
     docker:
-      - image: darthjee/vite_oak-base:0.0.1
+      - image: darthjee/vite_oak-base:0.2.0
     steps:
       - checkout
       - run:
