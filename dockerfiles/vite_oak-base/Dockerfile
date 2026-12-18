@@ -1,5 +1,5 @@
 FROM darthjee/scripts:0.16.0 as scripts
-FROM darthjee/node:0.2.1 as base
+FROM darthjee/node:0.3.0 as base
 
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends rsync=3.2.7-1+deb12u6 && rm -rf /var/lib/apt/lists/*
