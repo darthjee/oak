@@ -5,10 +5,20 @@ services:
     env_file: .env
     environment:
       MYSQL_ROOT_PASSWORD: oak
-    ports:
-      - 0.0.0.0:$OAK_MYSQL_PORT:3306
     volumes:
       - ./docker_volumes/mysql_data:/var/lib/mysql
+
+  # Disposable database for the tests: data lives in memory, no volume, no
+  # env_file and no host port. Keeps test runs away from the dev database
+  # (oak_mysql), which they would otherwise recreate or write to.
+  oak_mysql_test:
+    image: mysql:9.3.0
+    container_name: oak_mysql_test
+    environment:
+      MYSQL_ROOT_PASSWORD: oak
+      MYSQL_DATABASE: oak_test
+    tmpfs:
+      - /var/lib/mysql
 
   oak_redis:
     image: redis:6.2.4
@@ -20,8 +30,6 @@ services:
     env_file: .env
     environment:
       MYSQL_ROOT_PASSWORD: oak
-    ports:
-      - 0.0.0.0:$OAK_MYSQL_PORT:3306
 
   oak_prod_redis:
     image: redis:6.2.4
@@ -31,8 +39,6 @@ services:
     image: httpd:latest
     volumes:
       - ./dev_public_files:/usr/local/apache2/htdocs
-    ports:
-      - 0.0.0.0:3001:80
   #################### Base  ####################
 
   base: &base
@@ -55,6 +61,9 @@ services:
 
   base_build:
     <<: *base
+    # No links: oak_tests depends on this service, and the inherited link to
+    # oak_mysql would start (or recreate) the dev database on every test run.
+    links: []
     build:
       context: source
       dockerfile: ../dockerfiles/oak/Dockerfile
@@ -74,8 +83,6 @@ services:
     container_name: oak_app
     command: /bin/bash bin/test_server.sh
     depends_on: [base_build, oak_photos, oak_sidekiq]
-    ports:
-      - 0.0.0.0:3010:3000
     environment:
       - RAILS_ENV=development
       - OAK_MYSQL_PORT=3306
@@ -95,8 +102,19 @@ services:
     container_name: oak_tests
     command: /bin/bash bin/tests.sh
     depends_on: [base_build]
+    # Tests use the disposable oak_mysql_test instead of the dev database.
+    # The connection settings are explicit so values in .env cannot leak in
+    # (environment wins over env_file).
+    links:
+      - oak_mysql_test:mysql
+      - oak_redis:redis
     environment:
       - RAILS_ENV=test
+      - OAK_MYSQL_HOST=mysql
+      - OAK_MYSQL_PORT=3306
+      - OAK_MYSQL_USER=root
+      - OAK_MYSQL_PASSWORD=oak
+      - OAK_MYSQL_NAME=oak
 
   oak_root:
     <<: *base
@@ -104,6 +122,8 @@ services:
     container_name: oak_root
     command: /bin/bash
     depends_on: [base_build]
+    environment:
+      - OAK_MYSQL_PORT=3306
 
   oak_fe:
     container_name: oak_fe
@@ -114,8 +134,6 @@ services:
       - ./frontend:/home/node/app
       - ./docker_volumes/node_modules:/home/node/app/node_modules
       - ./docker_volumes/static:/home/node/app/dist
-    ports:
-      - 0.0.0.0:3020:8080
     env_file: .env
   
   oak_proxy:
@@ -149,16 +167,12 @@ services:
     container_name: oak_production
     depends_on: [base_prod_build, oak_prod_sidekiq]
     command: bin/server.sh
-    ports:
-      - 0.0.0.0:3002:3000
 
   oak_prod_test:
     <<: *prod_base
     container_name: oak_production_test
     depends_on: [base_prod_build]
     command: bin/test_server.sh
-    ports:
-      - 0.0.0.0:3002:3000
     links:
       - oak_prod_test_mysql:mysql
 
@@ -179,5 +193,3 @@ services:
       - OAK_PRODUCTION_URL=$OAK_PRODUCTION_URL
       - NAVI_PORT=3000
       - OAK_NAVI_NAMESPACE=$OAK_NAVI_NAMESPACE
-    ports:
-      - 0.0.0.0:3100:3000

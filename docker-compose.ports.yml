@@ -1,0 +1,55 @@
+# Host port mappings for the development stack.
+#
+# Compose does NOT load this file automatically. Request it explicitly, always
+# together with the base file:
+#
+#   docker-compose -f docker-compose.yml -f docker-compose.ports.yml up oak_proxy oak_app
+#
+# `make dev-up`, `make dev` and `make setup` already do this.
+#
+# The base docker-compose.yml publishes no host port, so tests and checks
+# (`docker-compose run --rm oak_tests ...`) use the base file only and can run
+# alongside any other project's containers. Do not rename this file to
+# docker-compose.override.yml: Compose would load it automatically and tests
+# would bind these ports again.
+#
+# Services that share a host port (oak_production and oak_prod_test, oak_mysql
+# and oak_prod_test_mysql) cannot run together.
+#
+# Ports are bound to 127.0.0.1 so they are not exposed to the local network.
+services:
+  oak_mysql:
+    ports:
+      - "127.0.0.1:${OAK_MYSQL_HOST_PORT:-63306}:3306"
+
+  oak_prod_test_mysql:
+    ports:
+      - "127.0.0.1:${OAK_MYSQL_HOST_PORT:-63306}:3306"
+
+  oak_proxy:
+    ports:
+      - "127.0.0.1:3000:80"
+
+  oak_photos:
+    ports:
+      - "127.0.0.1:3001:80"
+
+  oak_production:
+    ports:
+      - "127.0.0.1:3002:3000"
+
+  oak_prod_test:
+    ports:
+      - "127.0.0.1:3002:3000"
+
+  oak_app:
+    ports:
+      - "127.0.0.1:3010:3000"
+
+  oak_fe:
+    ports:
+      - "127.0.0.1:3020:8080"
+
+  oak_prod_navi:
+    ports:
+      - "127.0.0.1:3100:3000"
