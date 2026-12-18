@@ -5,14 +5,14 @@ How to run the front-end locally, build it for production, run its tests/lint, a
 ## Running Locally
 
 ```bash
-# Start everything (proxy + Rails + Vite dev server)
-docker-compose up
+# Start everything (proxy + Rails + Vite dev server), publishing host ports
+make dev-up
 
-# Front-end only
-docker-compose up oak_fe
+# Front-end only, with its host port (3020)
+docker-compose -f docker-compose.yml -f docker-compose.ports.yml up oak_fe
 ```
 
-The Vite dev server runs on port 8080 inside the container, exposed at `http://localhost:3020`. When `FRONTEND_DEV_MODE=true` in `.env`, the tent proxy (port 3000) forwards all front-end requests to it with HMR enabled.
+The Vite dev server runs on port 8080 inside the container, exposed at `http://localhost:3020` (only when `docker-compose.ports.yml` is loaded, as `make dev-up` does; the base `docker-compose.yml` publishes no host port). When `FRONTEND_DEV_MODE=true` in `.env`, the tent proxy (port 3000) forwards all front-end requests to it with HMR enabled.
 
 ---
 
@@ -48,7 +48,7 @@ Two images are used (see `dockerfiles/`):
 | Image | Purpose |
 |-------|---------|
 | `vite_oak-base` | Published base image. Installs system deps, yarn cache, `deploy_frontend.sh`. Used in CI for builds. Default CMD: `npm run server`. |
-| `vite_oak` | Local dev image. Pre-warms yarn cache at build time so `docker-compose up` starts fast. |
+| `vite_oak` | Local dev image. Pre-warms yarn cache at build time so `make dev-up` starts fast. |
 
 The `oak_fe` container mounts:
 

@@ -53,7 +53,7 @@ Key infrastructure components:
    cd oak
    ```
 
-2. Run project setup (creates `.env` from `.env.example`, installs dependencies, and prepares the database):
+2. Run project setup (creates `.env` from `.env.dev.sample`, installs dependencies, and prepares the database):
    ```bash
    make setup
    ```
@@ -69,16 +69,23 @@ Key infrastructure components:
 
 The following `make` commands are available for development:
 
-- **`make setup`** — First-time bootstrap command. Creates `.env` from `.env.example`, then runs setup inside the application container (`yarn install`, wait for DB, and `rake db:create db:migrate db:seed`).
+- **`make setup`** — First-time bootstrap command. Creates `.env` from `.env.dev.sample`, then runs setup inside the application container (`yarn install`, wait for DB, and `rake db:create db:migrate db:seed`).
 
 - **`make dev`** — Starts the development environment and drops you into a shell inside the container. Useful for running commands, migrations, and general development tasks.
 
 - **`make dev-up`** — Starts the application server, making it accessible in your browser at [http://localhost:3000](http://localhost:3000).
 
-- **`make tests`** — Runs the test suite in an interactive shell.
+- **`make tests`** — Opens an interactive shell in the tests container (`oak_tests`). Run `bin/tests.sh` inside it to run RSpec (extra arguments are passed on to RSpec). Tests use their own disposable MySQL (`oak_mysql_test`, data in memory) and bind no host port, so they run alongside other projects' containers and never touch the dev database.
 
 ## Additional Information
 
 - The main application runs on port **3000**
 - The photo service runs on port **3001**
-- Environment variables are configured via the `.env` file (generated from `.env.example` by `make setup`)
+- MySQL is reachable from the host on `127.0.0.1:63306` (`OAK_MYSQL_HOST_PORT`); `OAK_MYSQL_PORT` is the in-network port and must stay `3306`
+- Environment variables are configured via the `.env` file (generated from `.env.dev.sample` by `make setup`)
+
+### Compose files and host ports
+
+- `docker-compose.yml` defines every service and publishes **no** host port, so tests and checks can run alongside any other project's containers.
+- `docker-compose.ports.yml` holds only the port mappings, bound to `127.0.0.1`. Compose does not load it automatically: `make dev-up`, `make dev` and `make setup` pass both files. To use it by hand: `docker-compose -f docker-compose.yml -f docker-compose.ports.yml up oak_proxy oak_app`.
+- A plain `docker-compose up` publishes no ports: use `make dev-up`. Services that share a host port cannot run together.

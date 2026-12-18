@@ -89,24 +89,25 @@ end
 # Bootstrap app first (creates .env, installs dependencies, prepares database)
 make setup
 
-# Start the environment (run only after make setup)
-docker-compose up
+# Start the environment and publish its host ports (run only after make setup).
+# A plain `docker-compose up` publishes no ports: docker-compose.ports.yml is opt-in.
+make dev-up
 
 # Access the Rails container
 docker-compose exec oak_app bash
 
-# Run tests
-docker-compose exec oak_app bundle exec rspec
+# Run tests (own disposable database, no host port bound; extra args go to RSpec)
+docker-compose run --rm oak_tests bin/tests.sh
 
-# Run RuboCop
-docker-compose exec oak_app bundle exec rubocop
+# Run RuboCop (no database needed)
+docker-compose run --rm --no-deps oak_tests bundle exec rubocop
 ```
 
 ## When Working on This Project
 
 1. **Always consider the SPA flow**: Route changes must respect the redirection pattern
 2. **APIs must have JSON version**: Controllers must respond to JSON format
-3. **Run `make setup` before `docker-compose up`**: This is mandatory for local bootstrap and it generates `.env` from `.env.example`
+3. **Run `make setup` before `make dev-up`**: This is mandatory for local bootstrap and it generates `.env` from `.env.dev.sample`
 4. **Test everything**: Don't suggest code without corresponding tests
 5. **Clean RuboCop**: Code must pass RuboCop before commit
 6. **Follow Sandi Metz**: Question if classes/methods are getting too large

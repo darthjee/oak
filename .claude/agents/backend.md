@@ -30,8 +30,8 @@ Do NOT touch `frontend/` or any file outside `source/`.
 ## Commands
 
 ```bash
-docker-compose exec oak_app bundle exec rspec
-docker-compose exec oak_app bundle exec rubocop
+docker-compose run --rm oak_tests bin/tests.sh
+docker-compose run --rm --no-deps oak_tests bundle exec rubocop
 ```
 
 ## Conventions

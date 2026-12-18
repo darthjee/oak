@@ -19,7 +19,8 @@ Top-level directory layout of the repository and the role of each folder, down t
 | `.circleci/` | CircleCI pipeline configuration. |
 | `.github/` | GitHub PR/commit message templates and Copilot instructions (points to `AGENTS.md`). |
 | `.claude/` | Claude Code agent definitions, helper scripts, and configuration for this project. |
-| `docker-compose.yml` | Docker Compose orchestration for all services. |
+| `docker-compose.yml` | Docker Compose orchestration for all services. Publishes no host port. |
+| `docker-compose.ports.yml` | Opt-in host port mappings (bound to `127.0.0.1`), loaded by `make dev-up`, `make dev` and `make setup`. Not loaded by tests. |
 | `Makefile` | Developer workflow shortcuts (`make setup`, `make dev`, `make tests`, etc.). |
 | `README.md` | Project overview and development setup instructions. |
 | `AGENTS.md` | Shared instructions for AI coding agents (Claude, Copilot). |
