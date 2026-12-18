@@ -6,14 +6,8 @@ FROM darthjee/taa:2.0.1 as base
 FROM base as builder
 
 COPY Gemfile* /home/app/app/
-COPY package.json /home/app/app/
 
 ENV HOME_DIR /home/app
-
-USER root
-COPY --chown=app:app --from=scripts /home/scripts/builder/yarn_builder.sh /usr/local/sbin/yarn_builder.sh
-RUN /bin/bash yarn_builder.sh
-USER app
 
 COPY --chown=app:app --from=scripts /home/scripts/builder/bundle_builder.sh /usr/local/sbin/bundle_builder.sh
 RUN /bin/bash bundle_builder.sh
