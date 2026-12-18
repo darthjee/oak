@@ -4,6 +4,9 @@ source "scripts/render.sh"
 
 IMAGE="$RENDER_SERVICE_NAME"_production
 
+# docker-compose.ports.yml publishes the host ports (e.g. 3002 for the production container).
+COMPOSE="docker-compose -f docker-compose.yml -f docker-compose.ports.yml"
+
 function run() {
   SERVICE_ID=$(service_id)
 
@@ -12,7 +15,7 @@ function run() {
 }
 
 function run_docker() {
-  docker-compose run "$IMAGE" /bin/bash
+  $COMPOSE run "$IMAGE" /bin/bash
 }
 
 function up() {
@@ -23,7 +26,7 @@ function up() {
 }
 
 function up_docker() {
-  docker-compose up "$IMAGE"
+  $COMPOSE up "$IMAGE"
 }
 
 function clean_env() {

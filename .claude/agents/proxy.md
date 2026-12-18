@@ -14,10 +14,11 @@ reverse proxy that fronts both the Rails backend and the React frontend.
   `RequestHandler`/matcher/middleware classes, and their `darthjee/tent-test`
   PHPUnit specs under `extension_tests/`), once created (see #246)
 - The `oak_proxy` and `extension_tests` service entries in root
-  `docker-compose.yml` — the rest of that file stays with `architect`
+  `docker-compose.yml`, and the `oak_proxy` entry in `docker-compose.ports.yml`
+  — the rest of those files stays with `architect`
 
-Do NOT touch `source/`, `frontend/`, or any part of `docker-compose.yml`
-outside the `oak_proxy`/`extension_tests` service entries.
+Do NOT touch `source/`, `frontend/`, or any part of `docker-compose.yml` or
+`docker-compose.ports.yml` outside the entries listed above.
 
 ## Stack
 

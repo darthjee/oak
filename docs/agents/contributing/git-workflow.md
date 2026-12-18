@@ -84,9 +84,9 @@ Before a PR is considered complete, all CI checks must pass locally:
 
 | CircleCI job | What it runs | Local command |
 |--------------|--------------|---------------|
-| `test` | RSpec + coverage | `docker-compose exec oak_app bundle exec rspec` |
-| `checks` | RuboCop | `docker-compose exec oak_app bundle exec rubocop` |
+| `test` | RSpec + coverage | `docker-compose run --rm oak_tests bin/tests.sh` |
+| `checks` | RuboCop | `docker-compose run --rm --no-deps oak_tests bundle exec rubocop` |
 | `jasmine` | Jasmine + coverage (frontend) | `docker-compose run --rm oak_fe npm run coverage` |
 | `frontend-checks` | ESLint (frontend) | `docker-compose run --rm oak_fe npm run lint` |
 
-All jobs must pass before merging. Use `exec` when the container is already running, or `run --rm` to start a one-off container.
+All jobs must pass before merging. Use `run --rm` to start a one-off container. The backend commands use `oak_tests`, which has its own disposable database and binds no host port, so they work whether or not the dev stack is up. Use `exec` only to reach an already running dev container, and use the `make` targets (`make dev-up`) rather than a plain `docker-compose up` when host ports are needed.
